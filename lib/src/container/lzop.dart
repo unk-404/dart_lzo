@@ -101,9 +101,9 @@ final class Lzop {
   Uint8List compress(
     Uint8List source, {
     LzopOptions options = const LzopOptions(),
-  }) => _compress(source, options).asUint8List();
+  }) => _compress(source, options);
 
-  Bytes _compress(Uint8List source, LzopOptions options) {
+  Uint8List _compress(Uint8List source, LzopOptions options) {
     if (options.blockSize <= 0 || options.blockSize > _maxBlockSize) {
       throwLzo(
         LzoErrorCode.invalidArgument,
@@ -189,7 +189,7 @@ final class Lzop {
         }
       }
       _putUint32(out, 0);
-      return out.freeze();
+      return out.asUint8List();
     } finally {
       scratch.free();
     }
@@ -197,7 +197,7 @@ final class Lzop {
 
   /// Decompresses a complete `.lzo` file.
   Uint8List decompress(Uint8List source, {int? maxOutputLength}) =>
-      _decompress(source, limit: maxOutputLength).asUint8List();
+      _decompress(source, limit: maxOutputLength);
 
   /// Decodes the container blocks directly into a caller-owned output view.
   int decompressInto(Uint8List source, Uint8List output) {
@@ -205,7 +205,7 @@ final class Lzop {
     return _decompress(source, limit: output.length, target: output).length;
   }
 
-  Bytes _decompress(Uint8List source, {int? limit, Uint8List? target}) {
+  Uint8List _decompress(Uint8List source, {int? limit, Uint8List? target}) {
     if (limit != null && limit < 0) throw RangeError.value(limit);
     final reader = _Reader(source);
     final headerStart = reader.offset;
@@ -434,18 +434,19 @@ final class Lzop {
       );
     }
     return target == null
-        ? output!.freeze()
-        : Bytes.view(Uint8List.sublistView(target, 0, produced));
+        ? output!.asUint8List()
+        : Uint8List.sublistView(target, 0, produced);
   }
 
   /// Compresses a zero-copy [Bytes] view into a `.lzo` file.
   Bytes compressBytes(
     Bytes source, {
     LzopOptions options = const LzopOptions(),
-  }) => _compress(source.asUint8List(), options);
+  }) => Bytes.view(_compress(source.asUint8List(), options));
 
   /// Decompresses a [Bytes] view of a `.lzo` file.
-  Bytes decompressBytes(Bytes source) => _decompress(source.asUint8List());
+  Bytes decompressBytes(Bytes source) =>
+      Bytes.view(_decompress(source.asUint8List()));
 }
 
 int _methodForLevel(Lzo1xLevel level) => switch (level) {
