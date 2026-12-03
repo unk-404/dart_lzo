@@ -1,3 +1,7 @@
+## 3.0.0-dev.1
+
+- LzoBlockCodec sessions reuse per-family workspaces. LzopCodec decodes verified blocks into a bounded destination, including offset views. Raw LZO requires a caller-supplied capacity or exact size.
+
 # Changelog
 
 ## 0.2.2

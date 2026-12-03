@@ -168,3 +168,9 @@ API are.
 MIT. LZO itself is Copyright (C) Markus F. X. J. Oberhumer and is distributed
 under the GNU GPL; this package is an independent implementation of the
 published format.
+
+## v3 byte API
+
+LzoBlockCodec sessions reuse per-family workspaces. LzopCodec decodes verified blocks into a bounded destination, including offset views. Raw LZO requires a caller-supplied capacity or exact size.
+
+Each codec exposes `encode`, `decode`, `encodeInto` and `decodeInto`. Into operations accept the input first and return the written byte count. Use `openSession()` for a sequence of independent blocks or frames and close it when done. A decoder checks `expectedLength` for exact equality and enforces `maxOutputLength` across the entire input.

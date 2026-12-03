@@ -196,9 +196,17 @@ final class Lzop {
   }
 
   /// Decompresses a complete `.lzo` file.
-  Uint8List decompress(Uint8List source) => _decompress(source).asUint8List();
+  Uint8List decompress(Uint8List source, {int? maxOutputLength}) =>
+      _decompress(source, limit: maxOutputLength).asUint8List();
 
-  Bytes _decompress(Uint8List source) {
+  /// Decodes the container blocks directly into a caller-owned output view.
+  int decompressInto(Uint8List source, Uint8List output) {
+    if (source.buffer == output.buffer) source = Uint8List.fromList(source);
+    return _decompress(source, limit: output.length, target: output).length;
+  }
+
+  Bytes _decompress(Uint8List source, {int? limit, Uint8List? target}) {
+    if (limit != null && limit < 0) throw RangeError.value(limit);
     final reader = _Reader(source);
     final headerStart = reader.offset;
     if (source.length < _magic.length || !_hasMagic(source)) {
@@ -311,7 +319,11 @@ final class Lzop {
       }
     }
 
-    final output = BytesMut(source.length + 64);
+    final initial = source.length + 64;
+    final output = target == null
+        ? BytesMut(limit != null && limit < initial ? limit : initial)
+        : null;
+    var produced = 0;
     final codec = Lzo1x();
     while (true) {
       final uncompressedLength = reader.readUint32();
@@ -321,6 +333,12 @@ final class Lzop {
           LzoErrorCode.error,
           message: 'split lzop files are not supported',
           inputOffset: reader.offset - 4,
+        );
+      }
+      if (limit != null && uncompressedLength > limit - produced) {
+        throwLzo(
+          LzoErrorCode.outputOverrun,
+          message: 'lzop output exceeds configured limit',
         );
       }
       if (uncompressedLength > _maxBlockSize) {
@@ -351,9 +369,16 @@ final class Lzop {
       }
 
       final payload = reader.readView(compressedLength);
-      final scratch = UnsafeBytes.alloc(uncompressedLength);
-      try {
-        final block = scratch.view(uncompressedLength);
+      final block = target != null
+          ? Uint8List.sublistView(
+              target,
+              produced,
+              produced + uncompressedLength,
+            )
+          : compressedLength == uncompressedLength
+          ? payload
+          : Uint8List(uncompressedLength);
+      {
         if (compressedLength < uncompressedLength) {
           final written = codec.decompressInto(payload, block);
           if (written != uncompressedLength) {
@@ -379,7 +404,7 @@ final class Lzop {
               inputOffset: reader.offset,
             );
           }
-        } else {
+        } else if (target != null) {
           block.setRange(0, uncompressedLength, payload);
         }
 
@@ -397,9 +422,8 @@ final class Lzop {
             inputOffset: reader.offset,
           );
         }
-        output.putBytes(Bytes.fromUint8List(block));
-      } finally {
-        scratch.free();
+        output?.putBytes(Bytes.fromUint8List(block));
+        produced += uncompressedLength;
       }
     }
     if (!reader.atEnd) {
@@ -409,7 +433,9 @@ final class Lzop {
         inputOffset: reader.offset,
       );
     }
-    return output.freeze();
+    return target == null
+        ? output!.freeze()
+        : Bytes.view(Uint8List.sublistView(target, 0, produced));
   }
 
   /// Compresses a zero-copy [Bytes] view into a `.lzo` file.

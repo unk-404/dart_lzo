@@ -39,3 +39,9 @@ export 'src/lzo1x/rle.dart' show Lzo1xRle;
 export 'src/lzo1y.dart' show Lzo1y, Lzo1yLevel;
 export 'src/lzo1z.dart' show Lzo1z, Lzo1zLevel;
 export 'src/lzo2a.dart' show Lzo2a, Lzo2aLevel;
+
+export 'package:blit/convert.dart'
+    show ByteCodec, ByteCodecOperations, ByteCodecSession;
+
+export 'src/byte_codec.dart' show LzoBlockCodec, LzopCodec;
+export 'src/container/lzop.dart' show LzopOptions;

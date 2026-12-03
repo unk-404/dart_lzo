@@ -55,11 +55,9 @@ abstract base class LzoCodecBase implements LzoCodec {
   @override
   Bytes compress(Bytes source) {
     final capacity = compressBound(source.length);
-    final buffer = BytesMut(capacity);
-    final view = buffer.spareView(capacity);
+    final view = Uint8List(capacity);
     final written = compressInto(source.asUint8List(), view);
-    buffer.advance(written);
-    return buffer.freeze();
+    return Bytes.view(Uint8List.sublistView(view, 0, written));
   }
 
   @override
@@ -67,11 +65,9 @@ abstract base class LzoCodecBase implements LzoCodec {
     if (maxOutputLength < 0) {
       throwLzo(LzoErrorCode.invalidArgument, message: 'maxOutputLength < 0');
     }
-    final buffer = BytesMut(maxOutputLength);
-    final view = buffer.spareView(maxOutputLength);
+    final view = Uint8List(maxOutputLength);
     final written = decompressInto(source.asUint8List(), view);
-    buffer.advance(written);
-    return buffer.freeze();
+    return Bytes.view(Uint8List.sublistView(view, 0, written));
   }
 }
 
@@ -81,7 +77,7 @@ abstract base class LzoCodecBase implements LzoCodec {
 /// pass overlapping buffers, in which case the input has to be snapshotted
 /// before the first write.
 Uint8List snapshotIfOverlapping(Uint8List source, Uint8List destination) {
-  if (!identical(source.buffer, destination.buffer)) return source;
+  if (source.buffer != destination.buffer) return source;
   final sourceEnd = source.offsetInBytes + source.lengthInBytes;
   final destinationEnd = destination.offsetInBytes + destination.lengthInBytes;
   final overlaps =

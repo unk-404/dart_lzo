@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [master, v3-api-performance]
   pull_request:
   workflow_dispatch:
 
@@ -147,7 +147,7 @@ jobs:
     needs: [benchmark-ubuntu]
     if: >-
       github.event_name != 'pull_request' &&
-      github.ref == 'refs/heads/master'
+      (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/v3-api-performance')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -177,4 +177,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(bench): refresh chart [skip ci]"
-          git push origin HEAD:master
+          git push origin "HEAD:$GITHUB_REF_NAME"

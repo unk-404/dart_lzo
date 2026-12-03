@@ -124,11 +124,9 @@ final class Lzo1x implements LzoCodec {
   @override
   Bytes compress(Bytes source) {
     final capacity = compressBound(source.length);
-    final buffer = BytesMut(capacity);
-    final view = buffer.spareView(capacity);
+    final view = Uint8List(capacity);
     final written = compressInto(source.asUint8List(), view);
-    buffer.advance(written);
-    return buffer.freeze();
+    return Bytes.view(Uint8List.sublistView(view, 0, written));
   }
 
   /// Decompresses one raw LZO1X block into [destination] and returns the number
@@ -201,16 +199,14 @@ final class Lzo1x implements LzoCodec {
     if (maxOutputLength < 0) {
       throwLzo(LzoErrorCode.invalidArgument, message: 'maxOutputLength < 0');
     }
-    final buffer = BytesMut(maxOutputLength);
-    final view = buffer.spareView(maxOutputLength);
+    final view = Uint8List(maxOutputLength);
     final written = decompressInto(source.asUint8List(), view);
-    buffer.advance(written);
-    return buffer.freeze();
+    return Bytes.view(Uint8List.sublistView(view, 0, written));
   }
 
   /// Whether two byte views of the same backing buffer overlap.
   static bool _overlaps(Uint8List a, Uint8List b) {
-    if (!identical(a.buffer, b.buffer)) return false;
+    if (a.buffer != b.buffer) return false;
     final aEnd = a.offsetInBytes + a.lengthInBytes;
     final bEnd = b.offsetInBytes + b.lengthInBytes;
     return a.offsetInBytes < bEnd && b.offsetInBytes < aEnd;
