@@ -1,5 +1,23 @@
 # lzo_neo
 
+## v3 byte API
+LzoBlockCodec sessions reuse per-family workspaces. LzopCodec decodes verified blocks into a bounded destination, including offset views. Raw LZO requires a caller-supplied capacity or exact size.
+
+Each codec exposes `encode`, `decode`, `encodeInto` and `decodeInto`. Into operations accept the input first and return the written byte count. Use `openSession()` for a sequence of independent blocks or frames and close it when done. A decoder checks `expectedLength` for exact equality and enforces `maxOutputLength` across the entire input.
+
+```dart
+import 'dart:typed_data';
+import 'package:lzo_neo/lzo_neo.dart';
+
+Uint8List roundTrip(Uint8List input) {
+  const codec = LzoBlockCodec.lzo1x();
+  final compressed = codec.encode(input);
+  return codec.decode(compressed, expectedLength: input.length);
+}
+```
+
+The v0.2 APIs used in the examples below are available from `package:lzo_neo/compat.dart`.
+
 [![pub package](https://img.shields.io/pub/v/lzo_neo.svg)](https://pub.dev/packages/lzo_neo)
 [![CI](https://github.com/unk-404/dart_lzo/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/unk-404/dart_lzo/actions/workflows/ci.yml)
 
@@ -51,7 +69,7 @@ dependencies:
 
 ```dart
 import 'package:blit/blit.dart';
-import 'package:lzo_neo/lzo_neo.dart';
+import 'package:lzo_neo/compat.dart';
 
 final codec = Lzo1x();
 final original = Bytes.fromString('hello, lzo world!');
@@ -168,9 +186,3 @@ API are.
 MIT. LZO itself is Copyright (C) Markus F. X. J. Oberhumer and is distributed
 under the GNU GPL; this package is an independent implementation of the
 published format.
-
-## v3 byte API
-
-LzoBlockCodec sessions reuse per-family workspaces. LzopCodec decodes verified blocks into a bounded destination, including offset views. Raw LZO requires a caller-supplied capacity or exact size.
-
-Each codec exposes `encode`, `decode`, `encodeInto` and `decodeInto`. Into operations accept the input first and return the written byte count. Use `openSession()` for a sequence of independent blocks or frames and close it when done. A decoder checks `expectedLength` for exact equality and enforces `maxOutputLength` across the entire input.

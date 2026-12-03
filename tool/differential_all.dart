@@ -20,7 +20,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:lzo_neo/lzo_neo.dart';
+import 'package:lzo_neo/compat.dart';
 
 void main(List<String> arguments) {
   final options = _Options.parse(arguments);

@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:lzo_neo/lzo_neo.dart';
+import 'package:lzo_neo/compat.dart';
 import 'package:test/test.dart';
 
 /// Runs [body] and returns either success or the LZO error code.

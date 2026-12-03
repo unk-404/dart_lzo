@@ -13,12 +13,12 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:blit/blit.dart';
-import 'package:lzo_neo/lzo_neo.dart';
+import 'package:lzo_neo/compat.dart';
 import 'package:test/test.dart';
 
 // LZO1C is not exported by the public barrel yet, so import the implementation
 // library through its package URI (this keeps the `LzoException` type identical
-// to the one exported by `package:lzo_neo/lzo_neo.dart`).
+// to the one exported by `package:lzo_neo/compat.dart`).
 
 const List<int> _sizes = <int>[
   0,

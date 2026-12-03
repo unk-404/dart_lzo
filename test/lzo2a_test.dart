@@ -25,7 +25,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:blit/blit.dart';
-import 'package:lzo_neo/lzo_neo.dart' show LzoErrorCode, LzoException;
+import 'package:lzo_neo/compat.dart' show LzoErrorCode, LzoException;
 import 'package:lzo_neo/src/lzo2a.dart';
 import 'package:test/test.dart';
 
