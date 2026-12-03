@@ -60,7 +60,7 @@ needs the caller to supply the output capacity, exactly like liblzo2.
 
 ```yaml
 dependencies:
-  lzo_neo: ^0.2.2
+  lzo_neo: ^3.0.0
 ```
 
 ## Usage
